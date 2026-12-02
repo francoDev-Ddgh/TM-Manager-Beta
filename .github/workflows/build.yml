@@ -22,6 +22,11 @@ jobs:
       - name: Instalar Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Aceptar licencias del Android SDK
+        run: |
+          sdkmanager --install "cmdline-tools;latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
