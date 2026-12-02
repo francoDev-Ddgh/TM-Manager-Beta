@@ -19,16 +19,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Instalar Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Aceptar licencias del Android SDK (preinstalado en el runner)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Aceptar licencias del Android SDK
-        run: |
-          sdkmanager --install "cmdline-tools;latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-
-      - name: Configurar Gradle
+      - name: Instalar Gradle 8.7 y activar caché
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
       - name: Regenerar gradle-wrapper (el jar del repo está vacío)
         run: gradle wrapper --gradle-version 8.7 --distribution-type bin
@@ -37,7 +34,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compilar APK release
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Subir APK sin firmar
         uses: actions/upload-artifact@v4
